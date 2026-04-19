@@ -1,0 +1,73 @@
+#cloud-config
+
+users:
+- name: root
+  lock_passwd: false
+  hashed_passwd: $6$Tt4Y4/TRnJXg0oYV$Zgd5mayiUWUes8hJQ/4l/3P9zVatdOkYgMK1ezNK15hYF1JRt024zqW17/B.P5abi13UqND8xdf6QHrKt68DS0
+  ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICKIuNFK47/ZBqQpygRIc2o613KNwLdrE0/CNgPehCt5 jochen@klarbook
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOwKPcTFeqTGA1i4ZZxyK67DArd5kHI3fkZiAsUXGl2b jochen@klarmac
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFti0rMiv93grGeumjBHAjMXCNXgdKGbTU/XXnMyAVis jochen@klarpc
+
+write_files:
+- path: /root/.bashrc
+  owner: root:root
+  permissions: '0644'
+  content: |
+    export PS1='\[\e[0;31m\]\u@\h\[\e[0m\]:\w# '
+    export EDITOR='emacs -nw'
+    source /root/.bash_aliases
+
+- path: /etc/skel/.bashrc
+  owner: root:root
+  permissions: '0644'
+  content: |
+    export PS1='\[\e[0;32m\]\u@\h\[\e[0m\]:\w# '
+    export EDITOR='emacs -nw'
+    source $HOME/.bash_aliases
+
+- path: /etc/skel/.bash_aliases
+  owner: root:root
+  permissions: '0644'
+  content: |
+    alias ls='ls --color=auto'
+    alias ll='ls -lah'
+
+    alias e='emacs'
+    alias h='history'
+    alias p='python'
+    alias t='tail -f'
+    alias grep='grep --color'
+
+    alias gits='git status'
+    alias gitc='git commit -am'
+    alias gitl='git log'
+    alias gitb='git branch'
+
+    alias ap='aptitude'
+    alias psg='ps auxw | grep --color'
+
+    alias ve='source env/bin/activate'
+
+    function mkenv {
+        python3 -m venv env;
+        source env/bin/activate;
+        pip install --upgrade pip setuptools wheel;
+    }
+
+- path: /etc/skel/.emacs
+  owner: root:root
+  permissions: '0644'
+  content: |
+    (line-number-mode t)
+    (column-number-mode t)
+    (setq make-backup-files nil)
+    (setq frame-background-mode 'dark)
+    (setq-default indent-tabs-mode nil)
+
+runcmd:
+- sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+- locale-gen
+- update-locale LANG=en_US.UTF-8
+- cp /etc/skel/.bash_aliases /root/.bash_aliases
+- cp /etc/skel/.emacs /root/.emacs
